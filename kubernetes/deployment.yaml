@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdm
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pdm
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pdm
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+      initContainers:
+        - name: volume-permissions
+          image: pdm-docker
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              # Kubernetes mounts fresh claims without the image directory permissions.
+              chown root:www-data /pdm-config
+              chmod 1770 /pdm-config
+              chown www-data:www-data /pdm-state
+              chmod 0755 /pdm-state
+          volumeMounts:
+            - name: config
+              mountPath: /pdm-config
+            - name: state
+              mountPath: /pdm-state
+      containers:
+        - name: pdm
+          image: pdm-docker
+          ports:
+            - name: https
+              containerPort: 8443
+          readinessProbe:
+            httpGet:
+              scheme: HTTPS
+              path: /
+              port: https
+          volumeMounts:
+            - name: config
+              mountPath: /etc/proxmox-datacenter-manager
+            - name: state
+              mountPath: /var/lib/proxmox-datacenter-manager
+            - name: root-password
+              mountPath: /root/pdm-secrets
+              readOnly: true
+            - name: runtime
+              mountPath: /run
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: pdm-config
+        - name: state
+          persistentVolumeClaim:
+            claimName: pdm-state
+        - name: runtime
+          emptyDir:
+            medium: Memory
+
+        - name: root-password
+          secret:
+            secretName: pdm-root-password
+            defaultMode: 0400
+            items:
+              - key: root-password
+                path: root-password

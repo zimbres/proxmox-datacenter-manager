@@ -1,0 +1,25 @@
+services:
+  pdm:
+    build: .
+    image: pdm-docker:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8443:8443"
+    tmpfs:
+      - /run
+    secrets:
+      - source: pdm-root-password
+        target: /root/pdm-secrets/root-password
+    volumes:
+      - pdm-config:/etc/proxmox-datacenter-manager
+      - pdm-state:/var/lib/proxmox-datacenter-manager
+
+volumes:
+  pdm-config:
+    name: pdm-config
+  pdm-state:
+    name: pdm-state
+
+secrets:
+  pdm-root-password:
+    file: ${PDM_ROOT_PASSWORD_FILE:-./.secrets/pdm-root-password}
