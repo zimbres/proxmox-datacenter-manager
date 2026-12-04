@@ -18,7 +18,8 @@ RUN apt-get update \
     && printf '\nEnabled: false\n' >> /etc/apt/sources.list.d/pdm-enterprise.sources \
     && install -d -m 1770 -o root -g www-data /etc/proxmox-datacenter-manager \
     && install -d -m 0755 -o www-data -g www-data /var/lib/proxmox-datacenter-manager \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && rm /etc/apt/sources.list.d/pdm-enterprise.sources
 
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
