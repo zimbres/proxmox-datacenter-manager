@@ -38,6 +38,9 @@ spec:
       containers:
         - name: pdm
           image: pdm-docker
+          env:
+            - name: PDM_SUPPRESS_ROOT_DISK_WARNING
+              value: '1'
           ports:
             - name: https
               containerPort: 8443

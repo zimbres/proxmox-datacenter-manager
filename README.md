@@ -70,7 +70,7 @@ Compose container recreation and Kubernetes Pod replacement reuse their respecti
 | `api not running as api user or group (got uid 0 gid 0)` | Compose may be using an older image that starts the API directly. Run `docker compose up -d --build` to pick up the entrypoint. |
 | `secret "pdm-root-password" not found` | Create the Secret in the Deployment's namespace. Confirm the Secret is named `pdm-root-password` and contains a key named `root-password`. |
 | `Unable to open syslog` while HTTPS still works | PDM falls back to stderr when the systemd journal socket is unavailable in the container. |
-| `failed to collect blockdev statistics for '/'` | Docker's overlay root filesystem cannot provide the block-device counters PDM requests for its local host. PDM 1.2.1 has no documented setting to disable that collector. The metric collection interval controls remote polling. |
+| `failed to collect blockdev statistics for '/'` | Docker's overlay root filesystem cannot provide the block-device counters PDM requests for its local host. PDM 1.2.1 has no documented setting to disable that collector. The metric collection interval controls remote polling. The Kubernetes Deployment sets `PDM_SUPPRESS_ROOT_DISK_WARNING=1` to omit this exact message from container logs. Set it to `0` to show it again. |
 
 ## Validation
 
